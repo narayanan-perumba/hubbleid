@@ -173,6 +173,7 @@ export async function GET(request: Request) {
       <!DOCTYPE html>
       <html>
         <head>
+          <meta charset="UTF-8" />
           <title>Verification Successful</title>
           <style>
             body {
