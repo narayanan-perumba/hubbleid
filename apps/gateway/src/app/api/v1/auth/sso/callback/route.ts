@@ -186,21 +186,29 @@ export async function GET(request: Request) {
             </style>
           </head>
           <body>
-            <div class="spinner"></div>
-            <h3>SSO Login Successful</h3>
-            <p>Returning to secure merchant window...</p>
+            <div class="spinner" id="spinner"></div>
+            <h3 id="title">SSO Login Successful</h3>
+            <p id="msg">Returning to secure merchant window...</p>
             <script>
               try {
-                window.opener.postMessage(
-                  { source: 'lockerauth-sdk', payload: ${JSON.stringify(normalizedPayload)} },
-                  ${JSON.stringify(targetOrigin)}
-                );
-                setTimeout(() => {
-                  window.close();
-                }, 1500);
+                const payload = ${JSON.stringify(normalizedPayload)};
+                if (window.opener && !window.opener.closed) {
+                  window.opener.postMessage(
+                    { source: 'lockerauth-sdk', payload: payload },
+                    ${JSON.stringify(targetOrigin)}
+                  );
+                  setTimeout(() => {
+                    window.close();
+                  }, 1500);
+                } else {
+                  document.getElementById('spinner').style.display = 'none';
+                  document.getElementById('title').textContent = 'SSO Login Successful';
+                  document.getElementById('msg').textContent = 'Verification complete. Your browser cleared the parent window reference after the external SSO redirect — you may close this tab.';
+                }
               } catch (err) {
-                console.error(err);
-                window.close();
+                console.error('Failed to post back message:', err);
+                document.getElementById('spinner').style.display = 'none';
+                document.getElementById('msg').textContent = 'Verification complete. You may close this window.';
               }
             </script>
           </body>

@@ -204,25 +204,30 @@ export async function GET(request: Request) {
           </style>
         </head>
         <body>
-          <div class="spinner"></div>
-          <h3>Verification Successful</h3>
-          <p>Transmitting secure identity credentials...</p>
+          <div class="spinner" id="spinner"></div>
+          <h3 id="title">Verification Successful</h3>
+          <p id="msg">Transmitting secure identity credentials...</p>
           <script>
             try {
               const payload = ${JSON.stringify(normalizedPayload)};
-              // Post payload to parent window only
-              window.opener.postMessage(
-                { source: 'lockerauth-sdk', payload: payload },
-                ${JSON.stringify(targetOrigin)}
-              );
-              // Extended delay to allow inspecting console logs before popup closes
-              setTimeout(() => {
-                window.close();
-              }, 5000);
+              if (window.opener && !window.opener.closed) {
+                // Post payload to parent window only
+                window.opener.postMessage(
+                  { source: 'lockerauth-sdk', payload: payload },
+                  ${JSON.stringify(targetOrigin)}
+                );
+                setTimeout(() => {
+                  window.close();
+                }, 3000);
+              } else {
+                document.getElementById('spinner').style.display = 'none';
+                document.getElementById('title').textContent = 'Verification Successful';
+                document.getElementById('msg').textContent = 'Verification complete. Your browser cleared the parent window reference after the external redirect — you may close this tab.';
+              }
             } catch (err) {
               console.error('Failed to post back message:', err);
-              // Fallback fallback close
-              window.close();
+              document.getElementById('spinner').style.display = 'none';
+              document.getElementById('msg').textContent = 'Verification complete. You may close this window.';
             }
           </script>
         </body>
