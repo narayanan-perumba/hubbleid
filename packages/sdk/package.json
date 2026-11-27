@@ -1,0 +1,21 @@
+{
+  "name": "@hubbleid/sdk",
+  "version": "0.1.0",
+  "description": "Lightweight TypeScript client & server SDK for integrating HubbleID Zero-Knowledge identity verification",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

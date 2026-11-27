@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex Hotels | Digital Identity Check-in Portal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap"
+    rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="bg-slate-50 text-slate-800 min-h-screen relative overflow-hidden flex flex-col justify-between">
+
+  <!-- Subtle Light Glow Elements -->
+  <div
+    class="absolute top-[-20%] left-[-10%] w-[500px] h-[500px] bg-sky-200/20 rounded-full blur-[120px] pointer-events-none">
+  </div>
+  <div
+    class="absolute bottom-[-10%] right-[-10%] w-[400px] h-[400px] bg-indigo-200/20 rounded-full blur-[120px] pointer-events-none">
+  </div>
+
+  <!-- Header -->
+  <header
+    class="border-b border-slate-200/80 bg-white/75 backdrop-blur-md px-8 py-4 flex items-center justify-between relative z-10">
+    <div class="flex items-center gap-3">
+      <div
+        class="w-8 h-8 rounded-lg bg-gradient-to-tr from-sky-500 to-indigo-500 flex items-center justify-center text-white font-bold shadow-md">
+        A
+      </div>
+      <div>
+        <h1 class="font-extrabold text-slate-900 text-base tracking-tight leading-none">Apex Hotels</h1>
+        <span class="text-[9px] text-indigo-600 font-bold tracking-wider uppercase">Guest Portal</span>
+      </div>
+    </div>
+    <div
+      class="text-xs text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span>Integration Environment: Port 3005</span>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main
+    class="max-w-6xl mx-auto px-6 py-12 flex-1 w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch relative z-10">
+
+    <!-- Left Column: Config Panel -->
+    <section
+      class="lg:col-span-5 rounded-2xl bg-white border border-slate-200/80 p-6 flex flex-col justify-between space-y-6 shadow-sm">
+      <div class="space-y-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-950 mb-1">hubbleID Integration</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Configure this sample client with your B2B keys. You can register a tenant and copy your API Credentials
+            from the hubbleID Dashboard.
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <!-- API key Input -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+              B2B Tenant API Key (x-lockerauth-key)
+            </label>
+            <input type="text" id="apiKeyInput" placeholder="Paste hk_live_... key from dashboard"
+              class="w-full bg-slate-50 border border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:bg-white text-xs font-mono rounded-lg px-3 py-2.5 text-slate-800 outline-none transition-all" />
+          </div>
+
+          <!-- Server URL Input -->
+          <div class="space-y-1.5">
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+              hubbleID Server Endpoint
+            </label>
+            <input type="text" id="serverUrlInput" value="http://localhost:3000"
+              class="w-full bg-slate-50 border border-slate-200 text-xs font-mono rounded-lg px-3 py-2.5 text-slate-800 focus:border-indigo-500 focus:bg-white outline-none transition-all" />
+            <p class="text-[10px] text-slate-500">
+              Change this to match your gateway protocol and IP (e.g., <span class="text-slate-600 font-mono">https://192.168.29.63:3000</span> if testing with mobile app over HTTPS).
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-indigo-50/50 border border-indigo-100 rounded-xl p-4 text-[11px] text-slate-600 space-y-2">
+        <h4 class="font-bold text-indigo-700 uppercase tracking-wider">How to test:</h4>
+        <ol class="list-decimal pl-4 space-y-1.5 leading-relaxed">
+          <li>Register a Tenant in the hubbleID Dashboard (<a href="http://localhost:3000/dashboard" target="_blank"
+              class="text-indigo-600 hover:underline font-semibold">localhost:3000/dashboard</a>) with Whitelisted Origin Redirect URI
+            set to <strong class="text-slate-800">http://localhost:3005</strong>.</li>
+          <li>Copy the <strong class="text-slate-800">Public API Key</strong> and paste it above.</li>
+          <li>Click <strong class="text-slate-800">Fast Check-in with DigiLocker</strong> on the right panel.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Right Column: Check-in Page -->
+    <section
+      class="lg:col-span-7 rounded-2xl bg-white border border-slate-200/80 p-8 flex flex-col justify-between shadow-sm">
+      <div class="space-y-6">
+        <div>
+          <h2 class="text-xl font-bold text-slate-950 mb-1">Express Guest Registration</h2>
+          <p class="text-xs text-slate-500">
+            Provide identity verification details to complete your check-in.
+          </p>
+        </div>
+
+        <!-- Check-in Form Fields -->
+        <div id="registrationForm" class="space-y-4">
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Full Name</label>
+              <input type="text" id="formFullName" placeholder="Not Verified" readonly
+                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-400 cursor-not-allowed outline-none transition-all" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">DigiLocker ID</label>
+              <input type="text" id="formLockerId" placeholder="Not Verified" readonly
+                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-400 cursor-not-allowed outline-none transition-all" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Date of Birth</label>
+              <input type="text" id="formDob" placeholder="Not Verified" readonly
+                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-400 cursor-not-allowed outline-none transition-all" />
+            </div>
+            <div class="space-y-1.5">
+              <label class="text-xs font-bold text-slate-500 uppercase tracking-wider">Gender</label>
+              <input type="text" id="formGender" placeholder="Not Verified" readonly
+                class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-sm text-slate-400 cursor-not-allowed outline-none transition-all" />
+            </div>
+          </div>
+
+          <!-- Verify Trigger Button -->
+          <div class="pt-4 flex flex-col items-center">
+            <button type="button" id="verifyBtn"
+              class="w-full py-3 px-6 text-sm font-semibold rounded-xl text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 transition-all flex items-center justify-center gap-2 shadow-md hover:shadow-lg active:scale-[0.99] cursor-pointer">
+              <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z">
+                </path>
+              </svg>
+              <span>Fast Check-in with DigiLocker</span>
+            </button>
+
+            <div id="statusLoader" class="hidden mt-3 text-xs text-slate-600 flex items-center gap-1.5">
+              <svg class="animate-spin h-4 w-4 text-indigo-600" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor"
+                  d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                </path>
+              </svg>
+              <span>Waiting for secure verification...</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Success Alert Panel -->
+        <div id="successPanel"
+          class="hidden p-5 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl space-y-4 animate-fadeIn">
+          <div class="space-y-2">
+            <h3 class="font-bold text-xs uppercase tracking-wider flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1.5">
+                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span>Express Check-in Approved</span>
+              </div>
+              <span id="authModeBadge" class="hidden px-2.5 py-0.5 rounded-full text-[9px] font-extrabold border uppercase tracking-wider"></span>
+            </h3>
+            <p class="text-[11px] text-slate-600 leading-normal">
+              Identity successfully validated. Guest profiles matched in-memory and validation status logged with secure
+              mathematical receipt audit hash.
+            </p>
+          </div>
+          
+          <button type="button" id="logoutBtn"
+            class="w-full py-2.5 px-4 text-xs font-bold rounded-lg text-slate-700 hover:text-slate-900 bg-slate-100 hover:bg-slate-200/80 border border-slate-200 transition-all flex items-center justify-center gap-1.5 active:scale-[0.98] cursor-pointer">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path>
+            </svg>
+            <span>Log Out & Reset Demo</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="border-t border-slate-100 pt-4 mt-6 text-[10px] text-slate-400 text-center">
+        Secured by hubbleID Wrapper SDK v1.0.0
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-500 bg-white">
+     © 2026 Apex Hotel Group. Zero PII storage compliance verified.
+  </footer>
+
+  <!-- Script logic for integration -->
+  <script>
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const verifyBtn = document.getElementById('verifyBtn');
+    const statusLoader = document.getElementById('statusLoader');
+    const successPanel = document.getElementById('successPanel');
+    const logoutBtn = document.getElementById('logoutBtn');
+
+    const formFullName = document.getElementById('formFullName');
+    const formDob = document.getElementById('formDob');
+    const formGender = document.getElementById('formGender');
+    const formLockerId = document.getElementById('formLockerId');
+
+    // Restore B2B key from LocalStorage to prevent key loss on refresh
+    const savedApiKey = localStorage.getItem('hubbleid_test_apikey');
+    if (savedApiKey) {
+      apiKeyInput.value = savedApiKey;
+    }
+
+    // Save key to LocalStorage on input
+    apiKeyInput.addEventListener('input', (e) => {
+      localStorage.setItem('hubbleid_test_apikey', e.target.value.trim());
+    });
+
+    const serverUrlInput = document.getElementById('serverUrlInput');
+
+    // Restore hubbleID Server Endpoint from LocalStorage
+    const savedServerUrl = localStorage.getItem('hubbleid_test_serverurl');
+    if (savedServerUrl) {
+      serverUrlInput.value = savedServerUrl;
+    }
+
+    // Save Server Endpoint to LocalStorage on input change
+    serverUrlInput.addEventListener('input', (e) => {
+      localStorage.setItem('hubbleid_test_serverurl', e.target.value.trim());
+    });
+
+    // Helper function to update the guest check-in portal UI when logged in
+    function handleLoginSuccess(payload) {
+      // populate B2B Form UI
+      formFullName.value = payload.identity.full_name;
+      formDob.value = payload.identity.date_of_birth;
+      formGender.value = payload.identity.gender === 'M' ? 'Male (M)' : (payload.identity.gender === 'F' ? 'Female (F)' : 'Other');
+      formLockerId.value = payload.identity.digilocker_id;
+
+      // Visual states update
+      statusLoader.classList.add('hidden');
+      verifyBtn.disabled = true; // Lock verification button while logged in
+      successPanel.classList.remove('hidden');
+
+      // Style updates on verified fields
+      [formFullName, formDob, formGender, formLockerId].forEach(el => {
+        el.classList.remove('text-slate-400', 'bg-slate-50', 'border-slate-200');
+        el.classList.add('text-emerald-700', 'font-semibold', 'bg-emerald-50', 'border-emerald-100');
+      });
+
+      // Render auth mode badge
+      const badge = document.getElementById('authModeBadge');
+      if (badge) {
+        const mode = payload.auth_mode;
+        badge.classList.remove('hidden');
+        badge.className = "px-2.5 py-0.5 rounded-full text-[9px] font-extrabold border uppercase tracking-wider";
+        
+        if (mode === 'PUSH') {
+          badge.innerText = '✓ Verified via Mobile Push';
+          badge.classList.add('bg-emerald-50', 'border-emerald-200', 'text-emerald-700');
+        } else if (mode === 'SCANNER') {
+          badge.innerText = '✓ Verified via QR Code Scan';
+          badge.classList.add('bg-sky-50', 'border-sky-200', 'text-sky-700');
+        } else if (mode === 'SSO') {
+          badge.innerText = '✓ Verified via National SSO';
+          badge.classList.add('bg-amber-50', 'border-amber-200', 'text-amber-700');
+        } else if (mode === 'PASSKEY') {
+          badge.innerText = '✓ Verified via Biometric Passkey';
+          badge.classList.add('bg-indigo-50', 'border-indigo-200', 'text-indigo-700');
+        } else { // OTP or fallback
+          badge.innerText = '✓ Verified via SMS OTP';
+          badge.classList.add('bg-slate-50', 'border-slate-200', 'text-slate-700');
+        }
+      }
+
+      // Sync warning banner handling
+      const existingWarning = document.getElementById('b2bSyncWarning');
+      if (existingWarning) existingWarning.remove();
+
+      if (payload.sync_warning) {
+        const warningBanner = document.createElement('div');
+        warningBanner.id = 'b2bSyncWarning';
+        warningBanner.className = "mt-4 p-4 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs flex flex-col gap-1";
+        warningBanner.innerHTML = `<strong>⚠️ Warning: Background Sync Expired</strong>
+        <span>This profile was loaded from device cache, but background synchronization with DigiLocker expired (90 days). Consider requesting full re-verification.</span>`;
+        successPanel.after(warningBanner);
+      }
+    }
+
+    // Reset button / Log Out handler
+    logoutBtn.addEventListener('click', () => {
+      // Clear sessionStorage session
+      sessionStorage.removeItem('hubbleid_guest_session');
+
+      // Revert values
+      formFullName.value = '';
+      formDob.value = '';
+      formGender.value = '';
+      formLockerId.value = '';
+
+      // Revert styles
+      [formFullName, formDob, formGender, formLockerId].forEach(el => {
+        el.classList.add('text-slate-400', 'bg-slate-50', 'border-slate-200');
+        el.classList.remove('text-emerald-700', 'font-semibold', 'bg-emerald-50', 'border-emerald-100');
+      });
+
+      // Hide success and re-enable login trigger
+      successPanel.classList.add('hidden');
+      verifyBtn.disabled = false;
+
+      // Remove sync warning if present
+      const existingWarning = document.getElementById('b2bSyncWarning');
+      if (existingWarning) existingWarning.remove();
+
+      // Reset badge
+      const badge = document.getElementById('authModeBadge');
+      if (badge) {
+        badge.classList.add('hidden');
+        badge.innerText = '';
+      }
+    });
+
+    // 1. Listen for cross-origin postMessage from the popup
+    window.addEventListener('message', (event) => {
+      // Validate that the message is coming from the hubbleID SDK channel
+      if (event.data && event.data.source === 'lockerauth-sdk') {
+        const payload = event.data.payload;
+
+        // Save session storage to maintain session across refreshes
+        sessionStorage.setItem('hubbleid_guest_session', JSON.stringify(payload));
+
+        handleLoginSuccess(payload);
+      }
+    });
+
+    // Restore guest session on page load if present
+    const savedSession = sessionStorage.getItem('hubbleid_guest_session');
+    if (savedSession) {
+      try {
+        const payload = JSON.parse(savedSession);
+        handleLoginSuccess(payload);
+      } catch (err) {
+        console.error('Failed to parse saved session:', err);
+      }
+    }
+
+    // 2. Button click triggers flow
+    verifyBtn.addEventListener('click', async () => {
+      const apiKey = apiKeyInput.value.trim();
+      if (!apiKey) {
+        alert('Please enter your B2B Tenant API Key first. You can get one by registering on the hubbleID Dashboard at http://localhost:3000/dashboard.');
+        return;
+      }
+
+      verifyBtn.disabled = true;
+      statusLoader.classList.remove('hidden');
+      successPanel.classList.add('hidden');
+
+      try {
+        const serverUrl = document.getElementById('serverUrlInput').value.trim() || 'https://192.168.29.63:3000';
+        // Step A: Request session initialization URL from the middleware backend
+        const response = await fetch(`${serverUrl}/api/v1/session/initialize`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-lockerauth-key': apiKey
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.redirectUrl) {
+          throw new Error(data.error || 'Failed to initialize session. Make sure your API key matches the registered Tenant in dashboard.');
+        }
+
+        // Step B: Open identity verification popup window centered on the user's screen
+        const width = 520;
+        const height = 680;
+        const left = (window.screen.width / 2) - (width / 2);
+        const top = (window.screen.height / 2) - (height / 2);
+
+        const popup = window.open(
+          data.redirectUrl,
+          'hubbleID Verification',
+          `width=${width},height=${height},top=${top},left=${left},resizable=yes,scrollbars=yes,status=no`
+        );
+
+        if (!popup) {
+          throw new Error('Popup blocked! Please allow popups for this site to complete verification.');
+        }
+
+        // Timer checking if popup closed manually by user
+        const checkClosed = setInterval(() => {
+          if (popup.closed) {
+            clearInterval(checkClosed);
+            if (!verifyBtn.disabled) return;
+            statusLoader.classList.add('hidden');
+            verifyBtn.disabled = false;
+          }
+        }, 1000);
+
+      } catch (err) {
+        alert(err.message);
+        statusLoader.classList.add('hidden');
+        verifyBtn.disabled = false;
+      }
+    });
+  </script>
+</body>
+
+</html>

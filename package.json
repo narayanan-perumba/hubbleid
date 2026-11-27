@@ -1,0 +1,19 @@
+{
+  "name": "hubbleid-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=apps/gateway",
+    "dev:demo": "npm run dev --workspace=apps/demo-client",
+    "build": "npm run build --workspace=packages/digilocker-adapter && npm run build --workspace=packages/sdk && npm run build --workspace=apps/gateway",
+    "lint": "npm run lint --workspace=apps/gateway",
+    "typecheck": "npm run typecheck --workspace=packages/digilocker-adapter && npm run typecheck --workspace=packages/sdk && npm run typecheck --workspace=apps/gateway"
+  },
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

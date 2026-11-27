@@ -1,0 +1,83 @@
+datasource db {
+  provider = "postgresql"
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Tenant {
+  id           String        @id @default(uuid())
+  companyName  String
+  contactEmail String?
+  plan         String        @default("DEVELOPER")
+  isActive     Boolean       @default(true)
+  apiKey       String        @unique // Public key for SDK
+  apiSecret    String        @unique // Private key for server-to-server
+  redirectUri  String        // Whitelisted redirect URI
+  requirePin   Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+
+
+}
+
+model Transaction {
+  id               String            @id @default(uuid())
+  tenantId         String
+  tenant           Tenant            @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  status           TransactionStatus @default(PENDING)
+  codeVerifier     String            // PKCE State
+  stateNonce       String            @unique
+  receiptHash      String?           // Cryptographic hash for auditing
+  challenge        String?           // Transient cryptographic challenge for QR/Device verification
+  encryptedProfile String?           // Ephemeral profile payload encrypted with the browser's public key
+  authMode         AuthMode?         // Cryptographic login transport method used
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+
+}
+
+enum TransactionStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  EXPIRED
+
+
+}
+
+enum AuthMode {
+  OTP
+  PASSKEY
+  SCANNER
+  PUSH
+  SSO
+
+
+}
+
+model UserCredential {
+  id                    String   @id @default(uuid())
+  identityHash          String   // SHA256 of Aadhaar/Identity
+  credentialId          String   @unique
+  publicKey             String   // Base64 encoded public key bytes
+  counter               Int      @default(0)
+  transports            String?  // JSON string array of transports
+  phoneHash             String?  // SHA256 of mobile phone for push targeting
+  aadhaarHash           String?  // SHA256 of Aadhaar for push targeting
+  refreshToken          String?  // Encrypted DigiLocker OAuth refresh token
+  refreshTokenExpiresAt DateTime? // Date when refresh token expires
+  lastSyncAt            DateTime? // Date of last background verification check
+  identityCreatedAt     DateTime @default(now()) // Timestamp of initial binding (for 365-day TTL check)
+  pehchaanId            String?  @unique         // National SSO ID (MeriPehchaan)
+  createdAt             DateTime @default(now())
+
+  @@index([identityHash])
+  @@index([phoneHash])
+  @@index([aadhaarHash])
+
+}
+
+

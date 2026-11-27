@@ -1,0 +1,21 @@
+{
+  "name": "@hubbleid/digilocker-adapter",
+  "version": "0.1.0",
+  "description": "Decoupled OAuth 2.0 / PKCE adapter for DigiLocker, API Setu, and MeriPehchaan",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "AGPL-3.0-or-later",
+  "devDependencies": {
+    "typescript": "^5"
+  }
+}

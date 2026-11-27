@@ -1,0 +1,42 @@
+{
+  "name": "hubbleID Authenticator",
+  "short_name": "hubbleID",
+  "description": "Zero-Footprint Privacy-Preserving Identity Authenticator",
+  "start_url": "/auth/pwa",
+  "display": "standalone",
+  "background_color": "#090d16",
+  "theme_color": "#4f46e5",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "categories": ["finance", "utilities", "security"],
+  "icons": [
+    {
+      "src": "/logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Scan QR Code",
+      "short_name": "Scan QR",
+      "description": "Scan a desktop login QR code",
+      "url": "/auth/pwa?action=scan",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Identity Card",
+      "short_name": "Identity",
+      "description": "View verified DigiLocker ID",
+      "url": "/auth/pwa?action=card",
+      "icons": [{ "src": "/logo.png", "sizes": "192x192" }]
+    }
+  ]
+}
