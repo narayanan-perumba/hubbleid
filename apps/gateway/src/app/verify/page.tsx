@@ -667,14 +667,15 @@ function VerifyContent() {
         };
 
         // 6. Transmit back to parent window origin securely
-        window.opener.postMessage(
-          { source: 'lockerauth-sdk', payload },
-          '*'
-        );
-
-        setTimeout(() => {
-          window.close();
-        }, 5000);
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(
+            { source: 'lockerauth-sdk', payload },
+            '*'
+          );
+          setTimeout(() => {
+            window.close();
+          }, 5000);
+        }
       } else {
         throw new Error('Signature verified but transaction state update failed.');
       }
@@ -1388,11 +1389,17 @@ function VerifyContent() {
                       };
 
                       // Dispatches message back to B2B parent framework securely
-                      window.opener.postMessage(
-                        { source: 'lockerauth-sdk', payload },
-                        '*'
-                      );
-                      window.close();
+                      if (window.opener && !window.opener.closed) {
+                        window.opener.postMessage(
+                          { source: 'lockerauth-sdk', payload },
+                          '*'
+                        );
+                        window.close();
+                      } else if (tenantRedirectUri && tenantRedirectUri !== '*') {
+                        window.location.href = tenantRedirectUri;
+                      } else {
+                        window.close();
+                      }
                     }}
                     className="w-full px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors text-center cursor-pointer"
                   >
