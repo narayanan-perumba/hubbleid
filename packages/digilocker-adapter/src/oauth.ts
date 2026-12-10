@@ -12,6 +12,27 @@ export const DEFAULT_DIGILOCKER_TOKEN_URL =
 export const DEFAULT_DIGILOCKER_USER_URL =
   'https://digilocker.meripehchaan.gov.in/public/oauth2/1/user';
 
+export const DEFAULT_DIGILOCKER_PURPOSE = 'Digital ID wallet or credential issuance';
+export const DEFAULT_DIGILOCKER_SERVICE_NAME = 'HubbleID';
+export const MAX_CONSENT_PARAM_LENGTH = 50;
+
+/**
+ * Sanitize DigiLocker consent parameters (`purpose` and `service_name`):
+ * strips disallowed characters outside [a-zA-Z0-9 _] and enforces the 50-char limit.
+ */
+export function sanitizeConsentParam(
+  value: string | undefined | null,
+  fallback: string
+): string {
+  const cleaned = (value || '')
+    .replace(/[^a-zA-Z0-9 _]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, MAX_CONSENT_PARAM_LENGTH)
+    .trim();
+  return cleaned || fallback.slice(0, MAX_CONSENT_PARAM_LENGTH);
+}
+
 /**
  * Build the DigiLocker OAuth 2.0 + PKCE authorization URL.
  */
@@ -20,6 +41,8 @@ export function buildAuthorizeUrl(params: {
   callbackUrl: string;
   state: string;
   codeChallenge: string;
+  purpose?: string;
+  serviceName?: string;
   authorizeUrl?: string;
 }): string {
   const targetUrl = new URL(params.authorizeUrl || DEFAULT_DIGILOCKER_AUTHORIZE_URL);
@@ -29,6 +52,14 @@ export function buildAuthorizeUrl(params: {
   targetUrl.searchParams.append('state', params.state);
   targetUrl.searchParams.append('code_challenge', params.codeChallenge);
   targetUrl.searchParams.append('code_challenge_method', 'S256');
+  targetUrl.searchParams.append(
+    'purpose',
+    sanitizeConsentParam(params.purpose, DEFAULT_DIGILOCKER_PURPOSE)
+  );
+  targetUrl.searchParams.append(
+    'service_name',
+    sanitizeConsentParam(params.serviceName, DEFAULT_DIGILOCKER_SERVICE_NAME)
+  );
   return targetUrl.toString();
 }
 

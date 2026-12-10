@@ -17,11 +17,24 @@ export interface NormalizedProfile {
   identity: NormalizedIdentity;
 }
 
+export interface VerifyOptions {
+  /** Exact purpose for accessing user documents (max 50 chars, alphanumeric/spaces/underscores) */
+  purpose?: string;
+  /** Brand or legal name of the requesting service (max 50 chars, alphanumeric/spaces/underscores) */
+  serviceName?: string;
+  /** Verification flow type */
+  flow?: 'login' | 'onboard';
+}
+
 export interface HubbleIDClientOptions {
   /** Public B2B Tenant API key (hk_live_...) */
   apiKey: string;
   /** Base URL of your HubbleID Gateway (e.g. https://auth.yourdomain.com) */
   gatewayUrl: string;
+  /** Default purpose declared on DigiLocker consent screen (max 50 chars) */
+  purpose?: string;
+  /** Default service name declared on DigiLocker consent screen (max 50 chars) */
+  serviceName?: string;
   /** Popup window width in pixels (default: 520) */
   popupWidth?: number;
   /** Popup window height in pixels (default: 680) */
@@ -35,6 +48,10 @@ export interface HubbleIDServerOptions {
   apiKey: string;
   /** Private B2B Tenant API secret (hs_live_...) */
   apiSecret: string;
+  /** Default purpose declared on DigiLocker consent screen (max 50 chars) */
+  purpose?: string;
+  /** Default service name declared on DigiLocker consent screen (max 50 chars) */
+  serviceName?: string;
 }
 
 export interface SessionInitResponse {

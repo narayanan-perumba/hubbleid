@@ -374,7 +374,11 @@
           headers: {
             'Content-Type': 'application/json',
             'x-lockerauth-key': apiKey
-          }
+          },
+          body: JSON.stringify({
+            purpose: 'Guest check in identity verification',
+            serviceName: 'Apex Hotels'
+          })
         });
 
         const data = await response.json();

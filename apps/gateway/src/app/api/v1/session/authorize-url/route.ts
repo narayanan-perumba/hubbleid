@@ -1,5 +1,10 @@
 import { NextResponse } from 'next/server';
-import { buildAuthorizeUrl } from '@hubbleid/digilocker-adapter';
+import {
+  buildAuthorizeUrl,
+  DEFAULT_DIGILOCKER_PURPOSE,
+  DEFAULT_DIGILOCKER_SERVICE_NAME,
+} from '@hubbleid/digilocker-adapter';
+import { prisma } from '@/lib/db';
 
 export async function GET(request: Request) {
   const corsHeaders = {
@@ -30,12 +35,29 @@ export async function GET(request: Request) {
       );
     }
 
+    const transaction = await prisma.transaction.findUnique({
+      where: { stateNonce: state },
+      include: { tenant: true },
+    });
+
+    const purpose =
+      transaction?.purpose ||
+      process.env.DIGILOCKER_DEFAULT_PURPOSE ||
+      DEFAULT_DIGILOCKER_PURPOSE;
+    const serviceName =
+      transaction?.serviceName ||
+      transaction?.tenant?.companyName ||
+      process.env.DIGILOCKER_DEFAULT_SERVICE_NAME ||
+      DEFAULT_DIGILOCKER_SERVICE_NAME;
+
     // Always target the official MeriPehchaan Authorised Partner OAuth portal
     const url = buildAuthorizeUrl({
       clientId,
       callbackUrl,
       state,
       codeChallenge,
+      purpose,
+      serviceName,
     });
 
     return NextResponse.json({ url }, { headers: corsHeaders });

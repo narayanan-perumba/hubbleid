@@ -2,6 +2,7 @@ import {
   HubbleIDServerOptions,
   ReceiptVerificationResult,
   SessionInitResponse,
+  VerifyOptions,
 } from './types';
 
 /**
@@ -12,6 +13,8 @@ export class HubbleIDServer {
   private readonly gatewayUrl: string;
   private readonly apiKey: string;
   private readonly apiSecret: string;
+  private readonly defaultPurpose?: string;
+  private readonly defaultServiceName?: string;
 
   constructor(options: HubbleIDServerOptions) {
     if (!options.gatewayUrl || !options.apiKey || !options.apiSecret) {
@@ -20,18 +23,25 @@ export class HubbleIDServer {
     this.gatewayUrl = options.gatewayUrl.replace(/\/+$/, '');
     this.apiKey = options.apiKey;
     this.apiSecret = options.apiSecret;
+    this.defaultPurpose = options.purpose;
+    this.defaultServiceName = options.serviceName;
   }
 
   /**
    * Initialize a verification session from your backend.
    */
-  public async initializeSession(): Promise<SessionInitResponse> {
+  public async initializeSession(options?: VerifyOptions): Promise<SessionInitResponse> {
     const response = await fetch(`${this.gatewayUrl}/api/v1/session/initialize`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-lockerauth-key': this.apiKey,
       },
+      body: JSON.stringify({
+        flow: options?.flow ?? 'login',
+        purpose: options?.purpose ?? this.defaultPurpose,
+        serviceName: options?.serviceName ?? this.defaultServiceName,
+      }),
     });
 
     const data = (await response.json()) as SessionInitResponse & { error?: string };

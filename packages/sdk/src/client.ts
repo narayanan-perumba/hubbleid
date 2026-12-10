@@ -2,6 +2,7 @@ import {
   HubbleIDClientOptions,
   NormalizedProfile,
   SessionInitResponse,
+  VerifyOptions,
 } from './types';
 
 /**
@@ -11,6 +12,8 @@ import {
 export class HubbleIDClient {
   private readonly apiKey: string;
   private readonly gatewayUrl: string;
+  private readonly defaultPurpose?: string;
+  private readonly defaultServiceName?: string;
   private readonly popupWidth: number;
   private readonly popupHeight: number;
 
@@ -23,6 +26,8 @@ export class HubbleIDClient {
     }
     this.apiKey = options.apiKey;
     this.gatewayUrl = options.gatewayUrl.replace(/\/+$/, '');
+    this.defaultPurpose = options.purpose;
+    this.defaultServiceName = options.serviceName;
     this.popupWidth = options.popupWidth ?? 520;
     this.popupHeight = options.popupHeight ?? 680;
   }
@@ -31,13 +36,18 @@ export class HubbleIDClient {
    * Initialize a verification session and open the HubbleID gateway popup.
    * Resolves with the verified NormalizedProfile when the user completes verification.
    */
-  public async verify(): Promise<NormalizedProfile> {
+  public async verify(options?: VerifyOptions): Promise<NormalizedProfile> {
     const response = await fetch(`${this.gatewayUrl}/api/v1/session/initialize`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'x-lockerauth-key': this.apiKey,
       },
+      body: JSON.stringify({
+        flow: options?.flow ?? 'login',
+        purpose: options?.purpose ?? this.defaultPurpose,
+        serviceName: options?.serviceName ?? this.defaultServiceName,
+      }),
     });
 
     const data = (await response.json()) as SessionInitResponse & { error?: string };

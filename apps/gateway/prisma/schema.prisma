@@ -33,6 +33,8 @@ model Transaction {
   challenge        String?           // Transient cryptographic challenge for QR/Device verification
   encryptedProfile String?           // Ephemeral profile payload encrypted with the browser's public key
   authMode         AuthMode?         // Cryptographic login transport method used
+  purpose          String?           // Mandatory DigiLocker consent purpose (max 50 chars)
+  serviceName      String?           // Mandatory DigiLocker consent service_name (max 50 chars)
   createdAt        DateTime          @default(now())
   updatedAt        DateTime          @updatedAt
 

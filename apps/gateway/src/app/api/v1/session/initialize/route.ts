@@ -2,6 +2,11 @@ import { NextResponse } from 'next/server';
 import { prisma, supabase, isSupabaseConfigured } from '@/lib/db';
 import crypto from 'crypto';
 import { generateCodeVerifier, generateCodeChallenge } from '@/lib/utils';
+import {
+  DEFAULT_DIGILOCKER_PURPOSE,
+  DEFAULT_DIGILOCKER_SERVICE_NAME,
+  sanitizeConsentParam,
+} from '@hubbleid/digilocker-adapter';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -78,6 +83,14 @@ export async function POST(request: Request) {
     const codeVerifier = generateCodeVerifier();
     const codeChallenge = generateCodeChallenge(codeVerifier);
     const challenge = crypto.randomBytes(32).toString('hex');
+    const purpose = sanitizeConsentParam(
+      typeof body.purpose === 'string' ? body.purpose : undefined,
+      process.env.DIGILOCKER_DEFAULT_PURPOSE || DEFAULT_DIGILOCKER_PURPOSE
+    );
+    const serviceName = sanitizeConsentParam(
+      typeof body.serviceName === 'string' ? body.serviceName : tenant.companyName,
+      process.env.DIGILOCKER_DEFAULT_SERVICE_NAME || DEFAULT_DIGILOCKER_SERVICE_NAME
+    );
 
     // Save transaction session state in DB
     if (isSupabaseConfigured) {
@@ -89,6 +102,8 @@ export async function POST(request: Request) {
           codeVerifier,
           status: 'PENDING',
           challenge,
+          purpose,
+          serviceName,
         });
       if (txErr) {
         await prisma.transaction.create({
@@ -98,6 +113,8 @@ export async function POST(request: Request) {
             codeVerifier,
             status: 'PENDING',
             challenge,
+            purpose,
+            serviceName,
           },
         });
       }
@@ -109,6 +126,8 @@ export async function POST(request: Request) {
           codeVerifier,
           status: 'PENDING',
           challenge,
+          purpose,
+          serviceName,
         },
       });
     }

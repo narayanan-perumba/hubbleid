@@ -75,6 +75,8 @@ Configured in **Vercel Project Settings -> Environment Variables**:
 | `APISETU_API_KEY` | Your API Setu API key |
 | `DIGILOCKER_CENTRAL_CLIENT_ID` | Your DigiLocker client ID from API Setu portal |
 | `DIGILOCKER_CENTRAL_CLIENT_SECRET` | Your DigiLocker client secret |
+| `DIGILOCKER_DEFAULT_PURPOSE` | Default DigiLocker consent `purpose` (max 50 chars) |
+| `DIGILOCKER_DEFAULT_SERVICE_NAME` | Default DigiLocker consent `service_name` (max 50 chars) |
 | `MERIPEHCHAAN_CLIENT_ID` | Your MeriPehchaan OIDC client ID |
 | `MERIPEHCHAAN_CLIENT_SECRET` | Your MeriPehchaan OIDC client secret |
 | `MERIPEHCHAAN_MOCK_MODE` | `true` or `false` |
