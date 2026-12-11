@@ -208,6 +208,7 @@ export async function GET(request: Request) {
           <div class="spinner" id="spinner"></div>
           <h3 id="title">Verification Successful</h3>
           <p id="msg">Transmitting secure identity credentials...</p>
+          <a id="homeLink" href="/" style="display:none;margin-top:16px;padding:10px 18px;background:#2563eb;color:#fff;text-decoration:none;border-radius:8px;font-weight:600;font-size:14px;">Return to Home</a>
           <script>
             try {
               const payload = ${JSON.stringify(normalizedPayload)};
@@ -223,12 +224,14 @@ export async function GET(request: Request) {
               } else {
                 document.getElementById('spinner').style.display = 'none';
                 document.getElementById('title').textContent = 'Verification Successful';
-                document.getElementById('msg').textContent = 'Verification complete. Your browser cleared the parent window reference after the external redirect — you may close this tab.';
+                document.getElementById('msg').textContent = 'Verification complete. You may return to Home or close this tab.';
+                document.getElementById('homeLink').style.display = 'inline-block';
               }
             } catch (err) {
               console.error('Failed to post back message:', err);
               document.getElementById('spinner').style.display = 'none';
               document.getElementById('msg').textContent = 'Verification complete. You may close this window.';
+              document.getElementById('homeLink').style.display = 'inline-block';
             }
           </script>
         </body>

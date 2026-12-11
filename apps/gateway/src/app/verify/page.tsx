@@ -90,8 +90,9 @@ function VerifyContent() {
   const [requirePin, setRequirePin] = useState(true);
   const [showOnboardingQr, setShowOnboardingQr] = useState(false);
 
-  // Flow State: 'login' | 'register' | 'otp' | 'consent' | 'register_biometric' | 'success_bind'
-  const [step, setStep] = useState<'login' | 'register' | 'otp' | 'consent' | 'register_biometric' | 'success_bind'>('login');
+  // Flow State: 'login' | 'register' | 'otp' | 'consent' | 'register_biometric' | 'success_bind' | 'verified'
+  const [step, setStep] = useState<'login' | 'register' | 'otp' | 'consent' | 'register_biometric' | 'success_bind' | 'verified'>('login');
+  const [verifiedPayload, setVerifiedPayload] = useState<any>(null);
 
   // Input states
   const [aadhaarOrMobile, setAadhaarOrMobile] = useState('');
@@ -293,42 +294,48 @@ function VerifyContent() {
               auth_mode: data.authMode,
             };
 
-            if (window.opener) {
+            if (window.opener && !window.opener.closed) {
               window.opener.postMessage(
                 { source: 'lockerauth-sdk', payload },
                 '*'
               );
+              setTimeout(() => {
+                window.close();
+              }, 1000);
+            } else {
+              setVerifiedPayload(payload);
+              setStep('verified');
             }
-
-            setTimeout(() => {
-              window.close();
-            }, 1000);
           } else {
-            // Standard passkey or fallback verify complete
-            if (window.opener) {
+            const fallbackPayload = {
+              verification_id: data.verificationId,
+              timestamp: data.timestamp,
+              status: 'VERIFIED',
+              auth_mode: data.authMode,
+              identity: {
+                full_name: regFullName || 'Aarav Sharma',
+                date_of_birth: regDob || '15-08-1994',
+                gender: regGender || 'M',
+                digilocker_id: 'DL-' + Math.floor(10000000 + Math.random() * 90000000),
+                identity_verified_via: 'AADHAAR',
+              },
+            };
+
+            if (window.opener && !window.opener.closed) {
               window.opener.postMessage(
                 {
                   source: 'lockerauth-sdk',
-                  payload: {
-                    verification_id: data.verificationId,
-                    timestamp: data.timestamp,
-                    status: 'VERIFIED',
-                    auth_mode: data.authMode,
-                    identity: {
-                      full_name: regFullName || 'Aarav Sharma',
-                      date_of_birth: regDob || '15-08-1994',
-                      gender: regGender || 'M',
-                      digilocker_id: 'DL-' + Math.floor(10000000 + Math.random() * 90000000),
-                      identity_verified_via: 'AADHAAR',
-                    }
-                  }
+                  payload: fallbackPayload,
                 },
                 '*'
               );
+              setTimeout(() => {
+                window.close();
+              }, 1000);
+            } else {
+              setVerifiedPayload(fallbackPayload);
+              setStep('verified');
             }
-            setTimeout(() => {
-              window.close();
-            }, 1000);
           }
         } else if (data.status === 'FAILED') {
           setIsPolling(false);
@@ -675,6 +682,9 @@ function VerifyContent() {
           setTimeout(() => {
             window.close();
           }, 5000);
+        } else {
+          setVerifiedPayload(payload);
+          setStep('verified');
         }
       } else {
         throw new Error('Signature verified but transaction state update failed.');
@@ -760,9 +770,24 @@ function VerifyContent() {
             <span className="text-[10px] font-semibold text-indigo-600 tracking-wider uppercase">DigiLocker Sandbox</span>
           </div>
         </div>
-        <div className="flex items-center gap-1.5 text-xs text-slate-500 font-medium">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Government Sandbox</span>
+        <div className="flex items-center gap-3">
+          <div className="hidden sm:flex items-center gap-1.5 text-xs text-slate-500 font-medium">
+            <ShieldCheck className="w-4 h-4 text-emerald-600" />
+            <span>Government Sandbox</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.opener && !window.opener.closed) {
+                window.close();
+              } else {
+                router.push('/');
+              }
+            }}
+            className="px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg border border-slate-200 transition-colors cursor-pointer"
+          >
+            Cancel
+          </button>
         </div>
       </header>
 
@@ -1436,6 +1461,56 @@ function VerifyContent() {
                     </span>
                   </div>
                 )}
+              </div>
+            )}
+
+            {/* STEP 5: Standalone Verified View (when opened without B2B popup opener) */}
+            {step === 'verified' && verifiedPayload && (
+              <div className="space-y-5 text-center">
+                <div className="inline-flex items-center justify-center w-12 h-12 rounded-full bg-emerald-50 text-emerald-600">
+                  <ShieldCheck className="w-7 h-7" />
+                </div>
+                <div>
+                  <h2 className="text-lg font-bold text-slate-900">Identity Verified</h2>
+                  <p className="text-xs text-slate-500 mt-1">
+                    Authenticated via <span className="font-semibold text-indigo-600">{verifiedPayload.auth_mode || 'SCANNER'}</span> with Zero-PII persisted.
+                  </p>
+                </div>
+
+                <div className="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-left space-y-2 text-xs">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Full Name</span>
+                    <span className="font-semibold text-slate-900">{verifiedPayload.identity?.full_name || 'N/A'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">DigiLocker ID</span>
+                    <span className="font-mono font-semibold text-slate-900">{verifiedPayload.identity?.digilocker_id || 'N/A'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Date of Birth</span>
+                    <span className="font-semibold text-slate-900">{verifiedPayload.identity?.date_of_birth || 'N/A'}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Gender</span>
+                    <span className="font-semibold text-slate-900">{verifiedPayload.identity?.gender || 'N/A'}</span>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <Link
+                    href="/"
+                    className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm rounded-lg shadow-sm transition-colors text-center"
+                  >
+                    Return to Home
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/verify')}
+                    className="w-full py-2 px-4 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+                  >
+                    Test Another Flow
+                  </button>
+                </div>
               </div>
             )}
           </div>
